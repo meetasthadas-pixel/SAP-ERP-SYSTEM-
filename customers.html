@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Customer Master{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>👥 Customer Master</h2>
+  <div class="subtitle">SAP SD Module &nbsp;|&nbsp; T-Code: XD01 &nbsp;|&nbsp; Account Group: KUNA / DEBI &nbsp;|&nbsp; Table: KNA1</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="section-title">CREATE CUSTOMER (XD01)</div>
+      <form method="POST">
+        <div class="mb-2">
+          <label class="form-label">Customer Name *</label>
+          <input class="form-control" name="name" placeholder="e.g. Nexus Retail Pvt Ltd" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Account Group</label>
+          <select class="form-select" name="account_group">
+            <option value="KUNA">KUNA — Domestic Customer</option>
+            <option value="DEBI">DEBI — Standard Debtor</option>
+            <option value="EINM">EINM — One-time Customer</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Contact / Phone *</label>
+          <input class="form-control" name="contact" placeholder="9812345678" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">City</label>
+          <input class="form-control" name="city" placeholder="Delhi">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">GSTIN</label>
+          <input class="form-control" name="gstin" placeholder="07AABCN2345P1ZR">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Credit Limit (₹)</label>
+          <input class="form-control" name="credit_limit" type="number" value="500000">
+        </div>
+        <button class="btn btn-success w-100">✅ Save Customer Master</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="section-title">CUSTOMER LIST — {{ customers|length }} RECORDS (Table: KNA1)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Cust Code</th><th>Name</th><th>Acct Group</th><th>Contact</th><th>City</th><th>Credit Limit</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+        {% for cu in customers %}
+        <tr>
+          <td><code>{{ cu['customer_code'] }}</code></td>
+          <td><strong>{{ cu['name'] }}</strong></td>
+          <td><span class="badge bg-success">{{ cu['account_group'] }}</span></td>
+          <td>{{ cu['contact'] }}</td>
+          <td>{{ cu['city'] or '—' }}</td>
+          <td>₹{{ "{:,.0f}".format(cu['credit_limit']) }}</td>
+          <td>
+            <a href="/customers/delete/{{ cu['id'] }}" class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Delete customer {{ cu['name'] }}?')">🗑</a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not customers %}<p class="text-muted text-center py-3 mb-0">No customers yet. Add one using the form.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

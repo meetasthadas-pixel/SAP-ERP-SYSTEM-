@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>📈 Reports & Analytics</h2>
+  <div class="subtitle">SAP BI / Reporting &nbsp;|&nbsp; Vendor Analysis &nbsp;|&nbsp; Customer Revenue &nbsp;|&nbsp; Inventory Valuation &nbsp;|&nbsp; P&L Summary</div>
+</div>
+
+<!-- P&L Summary -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card p-3" style="border-top:4px solid #dc3545">
+      <div class="section-title">TOTAL PROCUREMENT COST</div>
+      <div class="text-danger fw-bold" style="font-size:1.4rem">₹{{ "{:,.2f}".format(total_payable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Sum of all Purchase Orders</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3" style="border-top:4px solid #28a745">
+      <div class="section-title">TOTAL SALES REVENUE</div>
+      <div class="text-success fw-bold" style="font-size:1.4rem">₹{{ "{:,.2f}".format(total_receivable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Sum of all Sales Orders</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3" style="border-top:4px solid {% if net >= 0 %}#28a745{% else %}#dc3545{% endif %}">
+      <div class="section-title">GROSS PROFIT / LOSS</div>
+      <div class="fw-bold {% if net >= 0 %}text-success{% else %}text-danger{% endif %}" style="font-size:1.4rem">₹{{ "{:,.2f}".format(net) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Revenue − Procurement Cost</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Vendor Analysis -->
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="section-title">📦 VENDOR-WISE PROCUREMENT REPORT (MM)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Vendor Code</th><th>Name</th><th>PO Count</th><th>Total Spend (₹)</th></tr>
+        </thead>
+        <tbody>
+        {% for v in vendor_report %}
+        <tr>
+          <td><code>{{ v['vendor_code'] }}</code></td>
+          <td>{{ v['name'] }}</td>
+          <td><span class="badge bg-secondary">{{ v['po_count'] }}</span></td>
+          <td><strong>₹{{ "{:,.2f}".format(v['total_spend']) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not vendor_report %}<p class="text-muted text-center py-2 mb-0">No data yet.</p>{% endif %}
+    </div>
+  </div>
+
+  <!-- Customer Revenue -->
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="section-title">💰 CUSTOMER-WISE REVENUE REPORT (SD)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Cust Code</th><th>Name</th><th>SO Count</th><th>Revenue (₹)</th></tr>
+        </thead>
+        <tbody>
+        {% for cu in customer_report %}
+        <tr>
+          <td><code>{{ cu['customer_code'] }}</code></td>
+          <td>{{ cu['name'] }}</td>
+          <td><span class="badge bg-success">{{ cu['so_count'] }}</span></td>
+          <td><strong>₹{{ "{:,.2f}".format(cu['total_revenue']) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not customer_report %}<p class="text-muted text-center py-2 mb-0">No data yet.</p>{% endif %}
+    </div>
+  </div>
+
+  <!-- Inventory Valuation -->
+  <div class="col-12">
+    <div class="card p-3">
+      <div class="section-title">📊 INVENTORY VALUATION REPORT (MM — MB52)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Mat Code</th><th>Material</th><th>Type</th><th>Unit</th><th>Stock Qty</th><th>Unit Price (₹)</th><th>Total Value (₹)</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for m in inventory_report %}
+        <tr>
+          <td><code>{{ m['material_code'] }}</code></td>
+          <td><strong>{{ m['name'] }}</strong></td>
+          <td><span class="badge bg-secondary">{{ m['material_type'] }}</span></td>
+          <td>{{ m['unit'] }}</td>
+          <td>{{ m['stock'] }}</td>
+          <td>{{ "{:,.2f}".format(m['price']) }}</td>
+          <td><strong>₹{{ "{:,.2f}".format(m['value']) }}</strong></td>
+          <td>
+            {% if m['stock'] <= m['reorder_level'] %}
+              <span class="badge bg-danger">⚠ Reorder</span>
+            {% else %}
+              <span class="badge bg-success">✓ OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not inventory_report %}<p class="text-muted text-center py-2 mb-0">No materials yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Purchase Order{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>🛒 Purchase Order</h2>
+  <div class="subtitle">SAP MM + FI &nbsp;|&nbsp; T-Code: ME21N &nbsp;|&nbsp; P2P Process: PO → GR → Invoice → Payable &nbsp;|&nbsp; Doc Type: NB</div>
+</div>
+
+<div class="row g-3">
+  <!-- Form -->
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="section-title">CREATE PURCHASE ORDER (ME21N)</div>
+      <div class="alert alert-warning py-2 mb-3" style="font-size:0.78rem">
+        📌 <strong>P2P Flow:</strong> PO → Goods Receipt (GR) → FI Payable posting to GL 500000
+      </div>
+      <form method="POST">
+        <div class="mb-2">
+          <label class="form-label">Vendor (MM — LFA1) *</label>
+          <select class="form-select" name="vendor_id" required>
+            <option value="">-- Select Vendor --</option>
+            {% for v in vendors %}
+            <option value="{{ v['id'] }}">{{ v['vendor_code'] }} — {{ v['name'] }}</option>
+            {% endfor %}
+          </select>
+          {% if not vendors %}<small class="text-danger">⚠ No vendors. <a href="/vendors">Add vendor</a> first.</small>{% endif %}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Material (MM — MARA) *</label>
+          <select class="form-select" name="material_id" required>
+            <option value="">-- Select Material --</option>
+            {% for m in materials %}
+            <option value="{{ m['id'] }}">{{ m['material_code'] }} — {{ m['name'] }} ({{ m['unit'] }})</option>
+            {% endfor %}
+          </select>
+          {% if not materials %}<small class="text-danger">⚠ No materials. <a href="/materials">Add material</a> first.</small>{% endif %}
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label">Quantity *</label>
+            <input class="form-control" name="qty" type="number" min="1" placeholder="100" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Unit Price (₹) *</label>
+            <input class="form-control" name="price" type="number" step="0.01" placeholder="500.00" required>
+          </div>
+        </div>
+        <div class="mb-3 p-2 bg-light rounded" style="font-size:0.78rem">
+          <strong>On Submit:</strong><br>
+          ✅ PO document created<br>
+          ✅ Goods Receipt (GR) posted — stock increases<br>
+          ✅ FI Payable posted to GL 500000
+        </div>
+        <button class="btn btn-sap w-100">📋 Post Purchase Order + GR</button>
+      </form>
+    </div>
+
+    <!-- P2P Flow -->
+    <div class="card p-3 mt-3">
+      <div class="section-title">PROCURE-TO-PAY FLOW</div>
+      <div class="d-flex flex-column gap-2">
+        <div class="flow-step" style="border-color:#003366">
+          <strong>1. Vendor Master</strong> <span class="badge bg-secondary float-end">XK01</span><br>
+          <small class="text-muted">Approve supplier in LFA1</small>
+        </div>
+        <div class="text-center text-muted" style="font-size:0.8rem">↓</div>
+        <div class="flow-step" style="border-color:#fd7e14">
+          <strong>2. Purchase Order</strong> <span class="badge bg-warning text-dark float-end">ME21N</span><br>
+          <small class="text-muted">Create PO (Doc Type: NB)</small>
+        </div>
+        <div class="text-center text-muted" style="font-size:0.8rem">↓</div>
+        <div class="flow-step" style="border-color:#28a745">
+          <strong>3. Goods Receipt</strong> <span class="badge bg-success float-end">MIGO</span><br>
+          <small class="text-muted">Mvt Type 101 — Stock ↑</small>
+        </div>
+        <div class="text-center text-muted" style="font-size:0.8rem">↓</div>
+        <div class="flow-step" style="border-color:#dc3545">
+          <strong>4. FI Payable</strong> <span class="badge bg-danger float-end">MIRO</span><br>
+          <small class="text-muted">GL 500000 — Accounts Payable</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent POs -->
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="section-title">RECENT PURCHASE ORDERS (Table: EKKO / EKPO)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>PO Number</th><th>Vendor</th><th>Material</th><th>Qty</th><th>Unit Price</th><th>Total (₹)</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+        {% for po in recent_pos %}
+        <tr>
+          <td><code>{{ po['po_number'] }}</code></td>
+          <td>{{ po['vendor_name'] }}</td>
+          <td>{{ po['mat_name'] }}</td>
+          <td>{{ po['qty'] }} {{ po['unit'] }}</td>
+          <td>₹{{ "{:,.2f}".format(po['unit_price']) }}</td>
+          <td><strong>₹{{ "{:,.2f}".format(po['total']) }}</strong></td>
+          <td><span class="badge bg-success">{{ po['status'] }}</span></td>
+          <td><small>{{ po['po_date'][:10] }}</small></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not recent_pos %}<p class="text-muted text-center py-3 mb-0">No purchase orders yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

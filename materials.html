@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Material Master{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>📦 Material Master</h2>
+  <div class="subtitle">SAP MM Module &nbsp;|&nbsp; T-Code: MM01 &nbsp;|&nbsp; Table: MARA / MARD &nbsp;|&nbsp; Plant: AN_P1</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="section-title">CREATE MATERIAL (MM01)</div>
+      <form method="POST">
+        <div class="mb-2">
+          <label class="form-label">Material Name *</label>
+          <input class="form-control" name="name" placeholder="e.g. Laptop Model X200" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Material Type</label>
+          <select class="form-select" name="material_type">
+            <option value="HAWA">HAWA — Trading Goods</option>
+            <option value="ROH">ROH — Raw Material</option>
+            <option value="FERT">FERT — Finished Goods</option>
+            <option value="HALB">HALB — Semi-Finished</option>
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label">Unit of Measure</label>
+            <select class="form-select" name="unit">
+              <option>Nos</option><option>Kg</option><option>Litres</option>
+              <option>Metres</option><option>Box</option><option>Set</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Reorder Level</label>
+            <input class="form-control" name="reorder_level" type="number" value="10">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Standard Price (₹) *</label>
+          <input class="form-control" name="price" type="number" step="0.01" placeholder="e.g. 45000" required>
+        </div>
+        <button class="btn btn-sap w-100">✅ Save Material Master</button>
+      </form>
+      <div class="alert alert-info py-2 mt-3 mb-0" style="font-size:0.78rem">
+        💡 Stock starts at 0. Use Purchase Order to add stock via Goods Receipt (GR).
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="section-title">MATERIAL LIST — {{ materials|length }} RECORDS (Tables: MARA, MARD)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Mat Code</th><th>Name</th><th>Type</th><th>UoM</th><th>Stock</th><th>Price (₹)</th><th>Reorder</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+        {% for m in materials %}
+        <tr>
+          <td><code>{{ m['material_code'] }}</code></td>
+          <td><strong>{{ m['name'] }}</strong></td>
+          <td><span class="badge bg-secondary">{{ m['material_type'] }}</span></td>
+          <td>{{ m['unit'] }}</td>
+          <td>
+            {% if m['stock'] <= m['reorder_level'] %}
+              <span class="badge bg-danger">{{ m['stock'] }} ⚠</span>
+            {% else %}
+              <span class="badge bg-success">{{ m['stock'] }}</span>
+            {% endif %}
+          </td>
+          <td>{{ "{:,.2f}".format(m['price']) }}</td>
+          <td>{{ m['reorder_level'] }}</td>
+          <td>
+            <a href="/materials/delete/{{ m['id'] }}" class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Delete {{ m['name'] }}?')">🗑</a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not materials %}<p class="text-muted text-center py-3 mb-0">No materials yet. Create Material Master using the form.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

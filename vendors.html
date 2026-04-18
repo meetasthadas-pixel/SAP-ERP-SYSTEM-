@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Vendor Master{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>🏭 Vendor Master</h2>
+  <div class="subtitle">SAP MM Module &nbsp;|&nbsp; T-Code: XK01 &nbsp;|&nbsp; Account Group: LIEF / KRED &nbsp;|&nbsp; Table: LFA1</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="section-title">CREATE VENDOR (XK01)</div>
+      <form method="POST">
+        <div class="mb-2">
+          <label class="form-label">Vendor Name *</label>
+          <input class="form-control" name="name" placeholder="e.g. TechSupply Pvt Ltd" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Account Group</label>
+          <select class="form-select" name="account_group">
+            <option value="LIEF">LIEF — Standard Vendor</option>
+            <option value="KRED">KRED — One-time Vendor</option>
+            <option value="INTR">INTR — Intercompany</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Contact / Phone *</label>
+          <input class="form-control" name="contact" placeholder="9876543210" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">City</label>
+          <input class="form-control" name="city" placeholder="Mumbai">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">GSTIN</label>
+          <input class="form-control" name="gstin" placeholder="27AABCT1332L1ZV">
+        </div>
+        <button class="btn btn-sap w-100">✅ Save Vendor Master</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="section-title">VENDOR LIST — {{ vendors|length }} RECORDS (Table: LFA1)</div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr><th>Vendor Code</th><th>Name</th><th>Acct Group</th><th>Contact</th><th>City</th><th>GSTIN</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+        {% for v in vendors %}
+        <tr>
+          <td><code>{{ v['vendor_code'] }}</code></td>
+          <td><strong>{{ v['name'] }}</strong></td>
+          <td><span class="badge bg-secondary">{{ v['account_group'] }}</span></td>
+          <td>{{ v['contact'] }}</td>
+          <td>{{ v['city'] or '—' }}</td>
+          <td><small>{{ v['gstin'] or '—' }}</small></td>
+          <td>
+            <a href="/vendors/delete/{{ v['id'] }}" class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Delete vendor {{ v['name'] }}?')">🗑</a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not vendors %}<p class="text-muted text-center py-3 mb-0">No vendors yet. Add one using the form.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

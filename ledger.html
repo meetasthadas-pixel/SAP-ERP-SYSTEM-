@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Financial Ledger{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>📒 Financial Ledger</h2>
+  <div class="subtitle">SAP FI Module &nbsp;|&nbsp; T-Code: FB03 / FBL1N / FBL5N &nbsp;|&nbsp; Tables: BKPF, BSEG &nbsp;|&nbsp; Chart of Accounts: CAIN</div>
+</div>
+
+<!-- FI Summary -->
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card p-3 text-center" style="border-top:4px solid #dc3545">
+      <div class="section-title">GL 500000</div>
+      <div class="text-danger fw-bold" style="font-size:1.3rem">₹{{ "{:,.2f}".format(total_payable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Accounts Payable (KR docs)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center" style="border-top:4px solid #28a745">
+      <div class="section-title">GL 200000</div>
+      <div class="text-success fw-bold" style="font-size:1.3rem">₹{{ "{:,.2f}".format(total_receivable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Accounts Receivable (DR docs)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    {% set net = total_receivable - total_payable %}
+    <div class="card p-3 text-center" style="border-top:4px solid {% if net >= 0 %}#28a745{% else %}#dc3545{% endif %}">
+      <div class="section-title">NET P&L</div>
+      <div class="fw-bold {% if net >= 0 %}text-success{% else %}text-danger{% endif %}" style="font-size:1.3rem">₹{{ "{:,.2f}".format(net) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">{% if net >= 0 %}Profit Position{% else %}Loss Position{% endif %}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center" style="border-top:4px solid #003366">
+      <div class="section-title">TOTAL DOCUMENTS</div>
+      <div class="fw-bold" style="font-size:1.3rem; color:#003366">{{ entries|length }}</div>
+      <div class="text-muted" style="font-size:0.75rem">FI Accounting Documents</div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <div class="section-title">ACCOUNTING DOCUMENT LOG (Tables: BKPF + BSEG)</div>
+  <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+    <thead style="background:#003366; color:white">
+      <tr>
+        <th>Doc Number</th><th>Doc Type</th><th>Posting Type</th>
+        <th>GL Account</th><th>Amount (₹)</th><th>Reference</th>
+        <th>Description</th><th>Posted On</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for e in entries %}
+    <tr>
+      <td><code>{{ e['doc_number'] }}</code></td>
+      <td>
+        <span class="badge bg-secondary">{{ e['doc_type'] }}</span>
+      </td>
+      <td>
+        {% if e['type'] == 'Payable' %}
+          <span class="badge bg-danger">📤 Payable</span>
+        {% else %}
+          <span class="badge bg-success">📥 Receivable</span>
+        {% endif %}
+      </td>
+      <td><small><code>{{ e['gl_account'] }}</code></small></td>
+      <td><strong>₹{{ "{:,.2f}".format(e['amount']) }}</strong></td>
+      <td><code style="font-size:0.72rem">{{ e['reference'] }}</code></td>
+      <td style="max-width:200px"><small>{{ e['description'] }}</small></td>
+      <td><small>{{ e['created_at'][:16] }}</small></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if not entries %}<p class="text-muted text-center py-3 mb-0">No FI postings yet. Create a Purchase Order or Sales Order to generate documents.</p>{% endif %}
+</div>
+
+<div class="card p-3 mt-3" style="background:#f8f9fa">
+  <div class="section-title">GL ACCOUNT REFERENCE — CHART OF ACCOUNTS: CAIN</div>
+  <div class="row" style="font-size:0.78rem">
+    <div class="col-md-4"><strong>200000</strong> — Accounts Receivable (Asset)</div>
+    <div class="col-md-4"><strong>300000</strong> — Raw Material Stock (Asset)</div>
+    <div class="col-md-4"><strong>500000</strong> — Accounts Payable (Liability)</div>
+    <div class="col-md-4 mt-1"><strong>600000</strong> — Sales Revenue (Income)</div>
+    <div class="col-md-4 mt-1"><strong>700000</strong> — Cost of Goods Sold (Expense)</div>
+    <div class="col-md-4 mt-1"><strong>100000</strong> — Cash & Bank (Asset)</div>
+  </div>
+</div>
+
+{% endblock %}

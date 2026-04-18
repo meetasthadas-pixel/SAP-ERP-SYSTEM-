@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2>📊 ERP Dashboard</h2>
+    <div class="subtitle">{{ company }} &nbsp;|&nbsp; Company Code: {{ company_code }} &nbsp;|&nbsp; {{ plant }} &nbsp;|&nbsp; FY: {{ fy }}</div>
+  </div>
+  <div class="text-end">
+    <span class="badge bg-success">● System Running</span>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card p-3 kpi-card" style="border-color:#003366">
+      <div class="section-title">MM MODULE</div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="font-size:1.6rem">🏭</span>
+        <div><div class="fw-bold fs-4 lh-1">{{ vendor_count }}</div><div class="text-muted" style="font-size:0.75rem">Vendors (LIEF)</div></div>
+      </div>
+      <a href="/vendors" class="btn btn-sm btn-sap mt-2 w-100">View Vendors</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 kpi-card" style="border-color:#28a745">
+      <div class="section-title">SD MODULE</div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="font-size:1.6rem">👥</span>
+        <div><div class="fw-bold fs-4 lh-1">{{ customer_count }}</div><div class="text-muted" style="font-size:0.75rem">Customers (KUNA)</div></div>
+      </div>
+      <a href="/customers" class="btn btn-sm btn-success mt-2 w-100">View Customers</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 kpi-card" style="border-color:#fd7e14">
+      <div class="section-title">MM — PROCUREMENT</div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="font-size:1.6rem">🛒</span>
+        <div><div class="fw-bold fs-4 lh-1">{{ po_count }}</div><div class="text-muted" style="font-size:0.75rem">Purchase Orders</div></div>
+      </div>
+      <a href="/purchase" class="btn btn-sm btn-warning mt-2 w-100">Create PO</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 kpi-card" style="border-color:#17a2b8">
+      <div class="section-title">SD — SALES</div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="font-size:1.6rem">💰</span>
+        <div><div class="fw-bold fs-4 lh-1">{{ so_count }}</div><div class="text-muted" style="font-size:0.75rem">Sales Orders</div></div>
+      </div>
+      <a href="/sale" class="btn btn-sm btn-info mt-2 w-100 text-white">Create SO</a>
+    </div>
+  </div>
+</div>
+
+<!-- FI Summary -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card p-3 kpi-card" style="border-color:#dc3545">
+      <div class="section-title">FI — ACCOUNTS PAYABLE (GL: 500000)</div>
+      <div class="text-danger fw-bold" style="font-size:1.5rem">₹{{ "{:,.2f}".format(total_payable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Total amount owed to vendors</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 kpi-card" style="border-color:#28a745">
+      <div class="section-title">FI — ACCOUNTS RECEIVABLE (GL: 200000)</div>
+      <div class="text-success fw-bold" style="font-size:1.5rem">₹{{ "{:,.2f}".format(total_receivable) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">Total amount owed by customers</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    {% set net = total_receivable - total_payable %}
+    <div class="card p-3 kpi-card" style="border-color:{% if net >= 0 %}#28a745{% else %}#dc3545{% endif %}">
+      <div class="section-title">FI — NET POSITION (P&L)</div>
+      <div class="fw-bold {% if net >= 0 %}text-success{% else %}text-danger{% endif %}" style="font-size:1.5rem">₹{{ "{:,.2f}".format(net) }}</div>
+      <div class="text-muted" style="font-size:0.75rem">{% if net >= 0 %}Surplus (Profit position){% else %}Deficit (Loss position){% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Inventory -->
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="section-title mb-0">📦 MATERIAL INVENTORY — MM MODULE</div>
+        <a href="/materials" class="btn btn-sm btn-sap">+ Material Master</a>
+      </div>
+      <table class="table table-hover align-middle mb-0" style="font-size:0.82rem">
+        <thead style="background:#003366; color:white">
+          <tr>
+            <th>Code</th><th>Material</th><th>Type</th><th>Unit</th>
+            <th>Stock</th><th>Price (₹)</th><th>Value (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for m in materials %}
+        <tr>
+          <td><code style="font-size:0.75rem">{{ m['material_code'] }}</code></td>
+          <td><strong>{{ m['name'] }}</strong></td>
+          <td><span class="badge bg-secondary">{{ m['material_type'] }}</span></td>
+          <td>{{ m['unit'] }}</td>
+          <td>
+            {% if m['stock'] <= m['reorder_level'] %}
+              <span class="badge bg-danger">{{ m['stock'] }} ⚠</span>
+            {% elif m['stock'] < m['reorder_level'] * 3 %}
+              <span class="badge bg-warning text-dark">{{ m['stock'] }}</span>
+            {% else %}
+              <span class="badge bg-success">{{ m['stock'] }}</span>
+            {% endif %}
+          </td>
+          <td>{{ "{:,.2f}".format(m['price']) }}</td>
+          <td><strong>{{ "{:,.2f}".format(m['stock'] * m['price']) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not materials %}<p class="text-muted text-center py-3 mb-0">No materials. <a href="/materials">Create Material Master</a> first.</p>{% endif %}
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="col-md-4">
+    {% if low_stock %}
+    <div class="card p-3 mb-3" style="border-left:4px solid #dc3545">
+      <div class="section-title">⚠ LOW STOCK ALERTS</div>
+      {% for m in low_stock %}
+      <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+        <span style="font-size:0.82rem">{{ m['name'] }}</span>
+        <span class="badge bg-danger">{{ m['stock'] }} {{ m['unit'] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card p-3">
+      <div class="section-title">📒 RECENT FI POSTINGS</div>
+      {% for e in recent_ledger %}
+      <div class="d-flex justify-content-between align-items-start py-1 border-bottom">
+        <div>
+          <div style="font-size:0.78rem; font-weight:600">{{ e['doc_number'] }}</div>
+          <div style="font-size:0.72rem; color:#888">{{ e['reference'] }}</div>
+        </div>
+        <span class="badge {% if e['type']=='Payable' %}bg-danger{% else %}bg-success{% endif %}" style="font-size:0.7rem">
+          ₹{{ "{:,.0f}".format(e['amount']) }}
+        </span>
+      </div>
+      {% endfor %}
+      {% if not recent_ledger %}<p class="text-muted mb-0" style="font-size:0.8rem">No postings yet.</p>{% endif %}
+      <a href="/ledger" class="btn btn-sm btn-outline-secondary w-100 mt-2">View Full Ledger</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
